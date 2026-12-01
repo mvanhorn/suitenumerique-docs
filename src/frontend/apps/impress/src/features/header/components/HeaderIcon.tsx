@@ -1,10 +1,16 @@
-import { DotLottie, DotLottieReact } from '@lottiefiles/dotlottie-react';
+import {
+  DotLottie,
+  DotLottieReact,
+  setWasmUrl,
+} from '@lottiefiles/dotlottie-react';
 import { useEffect, useState } from 'react';
 import { css } from 'styled-components';
 
 import { Box } from '@/components/Box';
 
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
+
+setWasmUrl('/dotlottie-player.wasm');
 
 export const HeaderIcon = () => {
   const isVisible = useHideOnScroll();

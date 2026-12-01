@@ -36,3 +36,4 @@ yarn-error.log*
 *.tsbuildinfo
 
 service-worker.js
+/public/dotlottie-player.wasm

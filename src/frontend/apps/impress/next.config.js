@@ -1,8 +1,48 @@
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 
 const { InjectManifest } = require('workbox-webpack-plugin');
 
 const { version } = require('./package.json');
+
+const copyDotLottieWasm = () => {
+  let dotLottieWebEntry;
+  try {
+    dotLottieWebEntry = require.resolve('@lottiefiles/dotlottie-web');
+  } catch {
+    try {
+      const dotLottieReactDir = path.dirname(
+        require.resolve('@lottiefiles/dotlottie-react'),
+      );
+      dotLottieWebEntry = require.resolve('@lottiefiles/dotlottie-web', {
+        paths: [dotLottieReactDir],
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `Unable to resolve @lottiefiles/dotlottie-web to copy dotlottie-player.wasm: ${message}`,
+      );
+    }
+  }
+
+  const wasmSource = path.join(
+    path.dirname(dotLottieWebEntry),
+    'dotlottie-player.wasm',
+  );
+
+  if (!fs.existsSync(wasmSource)) {
+    throw new Error(
+      `Expected dotlottie-player.wasm at ${wasmSource}, but the file was not found.`,
+    );
+  }
+
+  const wasmDest = path.join(__dirname, 'public', 'dotlottie-player.wasm');
+  fs.mkdirSync(path.dirname(wasmDest), { recursive: true });
+  fs.copyFileSync(wasmSource, wasmDest);
+};
+
+copyDotLottieWasm();
 
 const buildId = crypto.randomBytes(256).toString('hex').slice(0, 8);
 
